@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Laporan Pagi &amp; Malam — Panduan Toko</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & Babel Standalone via CDN (tanpa build step) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100vh;
+      max-width: 100%;
+      background: linear-gradient(180deg, #040814 0%, #07131e 55%, #071d1b 100%);
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Jeda seluruh animasi CSS saat tab tidak aktif */
+    .tab-hidden *,
+    .tab-hidden *::before,
+    .tab-hidden *::after {
+      animation-play-state: paused !important;
+    }
+
+    /* Teks gradasi aurora */
+    .aurora-text {
+      background: linear-gradient(120deg, #34d399 0%, #22d3ee 48%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Panel kaca (glassmorphism) */
+    .glass-panel {
+      background: rgba(10, 18, 30, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55);
+    }
+
+    /* Efek kabut tipis di bawah */
+    @keyframes fog-drift {
+      0%, 100% { transform: translateX(-4%) translateY(0); }
+      50% { transform: translateX(4%) translateY(-6px); }
+    }
+    .fog-layer {
+      animation: fog-drift 18s ease-in-out infinite;
+    }
+    .fog-layer-slow {
+      animation: fog-drift 26s ease-in-out infinite reverse;
+    }
+
+    /* Daun jatuh sangat sedikit */
+    @keyframes leaf-fall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(105vh) translateX(36px) rotate(220deg);
+        opacity: 0;
+      }
+    }
+    .falling-leaf {
+      animation: leaf-fall linear infinite;
+    }
+
+    /* Animasi Rora: bernapas, berkedip, melambai */
+    @keyframes rora-breathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2.5px) scaleY(1.015); }
+    }
+    .rora-breathe {
+      transform-origin: 50% 85%;
+      animation: rora-breathe 3.4s ease-in-out infinite;
+    }
+
+    @keyframes rora-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+    .rora-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rora-blink 4.2s ease-in-out infinite;
+    }
+
+    @keyframes rora-wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-14deg); }
+    }
+    .rora-arm-wave {
+      transform-origin: 118px 112px;
+      animation: rora-wave 1.6s ease-in-out infinite;
+    }
+
+    /* Kursor ketik */
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .typing-cursor {
+      animation: cursor-blink 0.9s steps(1) infinite;
+    }
+
+    /* Animasi Rora Fase 3: mengetik, menggulung, melompat */
+    @keyframes rora-type {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .rora-arm-type {
+      animation: rora-type 0.45s ease-in-out infinite;
+    }
+
+    @keyframes rora-roll {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-10deg); }
+    }
+    .rora-arm-roll {
+      transform-origin: 106px 110px;
+      animation: rora-roll 1.4s ease-in-out infinite;
+    }
+
+    @keyframes rora-jump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.02); }
+      60% { transform: translateY(-8px) scale(1.02); }
+    }
+    .rora-jump {
+      transform-origin: 50% 85%;
+      animation: rora-jump 1.3s ease-in-out infinite;
+    }
+
+    /* Animasi kartu printer Langkah 1 */
+    @keyframes paper-eject {
+      0% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .paper-eject {
+      animation: paper-eject 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Animasi file menyatu 3 lembar Langkah 3 */
+    @keyframes file-converge {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+      50% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+    }
+    .file-converge {
+      animation: file-converge 2.2s ease-in-out infinite;
+    }
+
+    /* Animasi dokumen terbang ke 2 tumpukan Langkah 6 */
+    @keyframes doc-fly-left {
+      0% { transform: translate(0, 0) scale(0.9); opacity: 0; }
+      30% { opacity: 1; }
+      85% { transform: translate(-44px, -10px) rotate(-8deg) scale(1); opacity: 1; }
+      100% { transform: translate(-48px, -8px) rotate(-8deg) scale(0.95); opacity: 0; }
+    }
+    @keyframes doc-fly-right {
+      0% { transform: translate(0, 0) scale(0.9); opacity: 0; }
+      30% { opacity: 1; }
+      85% { transform: translate(44px, -10px) rotate(8deg) scale(1); opacity: 1; }
+      100% { transform: translate(48px, -8px) rotate(8deg) scale(0.95); opacity: 0; }
+    }
+    .doc-fly-left {
+      animation: doc-fly-left 2.4s ease-in-out infinite;
+    }
+    .doc-fly-right {
+      animation: doc-fly-right 2.4s ease-in-out infinite 0.6s;
+    }
+
+    /* Hormati prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .fog-layer,
+      .fog-layer-slow,
+      .falling-leaf,
+      .rora-breathe,
+      .rora-eye,
+      .rora-arm-wave,
+      .rora-arm-type,
+      .rora-arm-roll,
+      .rora-jump,
+      .paper-eject,
+      .file-converge,
+      .doc-fly-left,
+      .doc-fly-right,
+      .typing-cursor {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    /* =========================================================
+       1. HOOK: PREFERS REDUCED MOTION
+       ========================================================= */
+    function usePrefersReducedMotion() {
+      const [reduced, setReduced] = useState(() =>
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+
+      useEffect(() => {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const onChange = () => setReduced(mq.matches);
+        mq.addEventListener("change", onChange);
+        return () => mq.removeEventListener("change", onChange);
+      }, []);
+
+      return reduced;
+    }
+
+    /* =========================================================
+       2. LATAR: AURORA CANVAS + BINTANG
+       ========================================================= */
+    function AuroraCanvas({ reducedMotion }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        let animId = null;
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        const stars = Array.from({ length: 58 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.72,
+          r: Math.random() * 1.3 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 0.8,
+        }));
+
+        const ribbons = [
+          { color: "rgba(16, 185, 129, 0.14)", yBase: 0.22, amp: 28, freq: 0.0024, speed: 0.00055 },
+          { color: "rgba(34, 211, 238, 0.10)", yBase: 0.30, amp: 34, freq: 0.0019, speed: 0.00042 },
+          { color: "rgba(139, 92, 246, 0.11)", yBase: 0.26, amp: 24, freq: 0.0028, speed: 0.00068 },
+        ];
+
+        const handleResize = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          if (reducedMotion) drawFrame(0);
+        };
+        window.addEventListener("resize", handleResize);
+
+        function drawFrame(t) {
+          ctx.clearRect(0, 0, width, height);
+
+          // Bintang kecil
+          for (const s of stars) {
+            const twinkle = reducedMotion ? 0.6 : 0.35 + 0.45 * Math.sin(t * 0.0015 * s.speed + s.phase);
+            ctx.fillStyle = `rgba(226, 232, 240, ${twinkle.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Pita aurora tipis & lembut
+          for (const r of ribbons) {
+            ctx.save();
+            const grad = ctx.createLinearGradient(0, height * (r.yBase - 0.12), 0, height * (r.yBase + 0.22));
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(0.5, r.color);
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, height * 0.6);
+            for (let x = 0; x <= width; x += 24) {
+              const wave =
+                Math.sin(x * r.freq + t * r.speed) * r.amp +
+                Math.cos(x * r.freq * 0.6 - t * r.speed * 0.8) * (r.amp * 0.5);
+              ctx.lineTo(x, height * r.yBase + wave);
+            }
+            ctx.lineTo(width, height * 0.6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        if (reducedMotion) {
+          drawFrame(0);
+          return () => window.removeEventListener("resize", handleResize);
+        }
+
+        let start = performance.now();
+        function loop(now) {
+          if (!document.hidden) {
+            drawFrame(now - start);
+          }
+          animId = requestAnimationFrame(loop);
+        }
+
+        const onVisibility = () => {
+          if (document.hidden && animId) {
+            cancelAnimationFrame(animId);
+            animId = null;
+          } else if (!document.hidden && !animId) {
+            animId = requestAnimationFrame(loop);
+          }
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+
+        animId = requestAnimationFrame(loop);
+
+        return () => {
+          if (animId) cancelAnimationFrame(animId);
+          window.removeEventListener("resize", handleResize);
+          document.removeEventListener("visibilitychange", onVisibility);
+        };
+      }, [reducedMotion]);
+
+      return (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+        />
+      );
+    }
+
+    /* =========================================================
+       3. FOG EFFECT & FALLING LEAVES
+       ========================================================= */
+    function FogEffect() {
+      return (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-44 overflow-hidden">
+          <div
+            className="fog-layer absolute -bottom-10 -left-12 h-36 w-[120%] rounded-full blur-3xl"
+            style={{ background: "radial-gradient(ellipse at center, rgba(16,185,129,0.14), transparent 70%)" }}
+          />
+          <div
+            className="fog-layer-slow absolute -bottom-12 -right-12 h-32 w-[115%] rounded-full blur-3xl"
+            style={{ background: "radial-gradient(ellipse at center, rgba(34,211,238,0.10), transparent 70%)" }}
+          />
+        </div>
+      );
+    }
+
+    function HorizonDawn({ progress = 0, isComplete = false }) {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const horizonOpacity = isComplete ? 0.95 : 0.12 + clamped * 0.65;
+
+      return (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-72 overflow-hidden">
+          {/* Cakrawala menghangat menuju fajar */}
+          <div
+            className="absolute inset-0 transition-opacity duration-1000"
+            style={{
+              opacity: horizonOpacity,
+              background: isComplete
+                ? "linear-gradient(to top, rgba(251,146,60,0.34) 0%, rgba(244,114,182,0.18) 42%, rgba(56,189,248,0.06) 78%, transparent 100%)"
+                : "linear-gradient(to top, rgba(245,158,11,0.22) 0%, rgba(168,85,247,0.12) 48%, transparent 100%)",
+            }}
+          />
+          {/* Matahari terbit saat selesai */}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 rounded-full blur-md transition-all duration-1000"
+            style={{
+              bottom: isComplete ? "-28px" : "-96px",
+              width: "160px",
+              height: "160px",
+              opacity: isComplete ? 0.85 : 0,
+              background: "radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(251,146,60,0.65) 50%, transparent 75%)",
+            }}
+          />
+        </div>
+      );
+    }
+
+    function FallingLeaves({ reducedMotion }) {
+      if (reducedMotion) return null;
+
+      const leaves = [
+        { left: "12%", delay: "0s", duration: "16s", size: 10 },
+        { left: "34%", delay: "5s", duration: "20s", size: 8 },
+        { left: "63%", delay: "2s", duration: "18s", size: 9 },
+        { left: "84%", delay: "9s", duration: "22s", size: 8 },
+      ];
+
+      return (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          {leaves.map((leaf, i) => (
+            <svg
+              key={i}
+              width={leaf.size}
+              height={leaf.size}
+              viewBox="0 0 16 16"
+              className="falling-leaf absolute -top-6 text-emerald-300/40"
+              style={{
+                left: leaf.left,
+                animationDelay: leaf.delay,
+                animationDuration: leaf.duration,
+              }}
+            >
+              <path
+                fill="currentColor"
+                d="M13.5 2.5C8.5 2.5 4 5.5 2.5 11.5c4.5-.5 8.5-3 11-9z"
+              />
+            </svg>
+          ))}
+        </div>
+      );
+    }
+
+    /* =========================================================
+       4. EFEK KETIK BALON DIALOG
+       ========================================================= */
+    function TypingText({ text, reducedMotion, speed = 26 }) {
+      const [shown, setShown] = useState(reducedMotion ? text : "");
+
+      useEffect(() => {
+        if (reducedMotion) {
+          setShown(text);
+          return;
+        }
+        setShown("");
+        let idx = 0;
+        const timer = setInterval(() => {
+          idx += 1;
+          setShown(text.slice(0, idx));
+          if (idx >= text.length) clearInterval(timer);
+        }, speed);
+        return () => clearInterval(timer);
+      }, [text, reducedMotion, speed]);
+
+      return (
+        <span>
+          {shown}
+          {!reducedMotion && shown.length < text.length && (
+            <span className="typing-cursor ml-0.5 inline-block h-4 w-0.5 bg-emerald-300 align-middle" />
+          )}
+        </span>
+      );
+    }
+
+    /* =========================================================
+       5. KARAKTER RORA (1 SVG DASAR, POSE SWAPPABLE)
+       ========================================================= */
+    function RoraCharacter({ pose = "idle", className = "w-32 h-36" }) {
+      const isWave = pose === "wave";
+      const isPrinter = pose === "printer";
+      const isTyping = pose === "typing";
+      const isCatch = pose === "catch";
+      const isClipboard = pose === "clipboard";
+      const isRoll = pose === "roll";
+      const isJump = pose === "jump";
+      const isHappyFace = isWave || isJump;
+
+      return (
+        <svg
+          viewBox="0 0 160 180"
+          className={className}
+          role="img"
+          aria-label="Rora, pemandu toko"
+        >
+          <defs>
+            <linearGradient id="rora-scarf-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#10b981" />
+              <stop offset="50%" stopColor="#22d3ee" />
+              <stop offset="100%" stopColor="#8b5cf6" />
+            </linearGradient>
+          </defs>
+
+          {/* Bayangan lantai */}
+          <ellipse cx="80" cy="166" rx={isJump ? 26 : 34} ry={isJump ? 5 : 7} fill="rgba(2, 6, 23, 0.45)" />
+
+          <g className={isJump ? "rora-jump" : "rora-breathe"}>
+            {/* Rambut belakang */}
+            <path
+              d="M44 74 C38 92, 42 108, 52 112 L108 112 C118 108, 122 92, 116 74 Z"
+              fill="#1e293b"
+            />
+
+            {/* Badan / Apron toko */}
+            <path
+              d="M54 106 L106 106 L112 152 C112 157, 107 160, 102 160 L58 160 C53 160, 48 157, 48 152 Z"
+              fill="#0f172a"
+              stroke="#334155"
+              strokeWidth="2"
+            />
+            {/* Apron depan */}
+            <path
+              d="M62 114 L98 114 L101 154 L59 154 Z"
+              fill="#1e293b"
+            />
+            {/* Saku apron */}
+            <rect x="70" y="132" width="20" height="12" rx="3" fill="#0f172a" stroke="#475569" strokeWidth="1.5" />
+
+            {/* Syal gradasi aurora */}
+            <path
+              d="M52 102 Q80 116 108 102 Q112 112 104 118 Q80 126 56 118 Q48 112 52 102 Z"
+              fill="url(#rora-scarf-grad)"
+            />
+            {/* Ujung syal */}
+            <path
+              d="M90 113 L103 116 L100 134 L88 131 Z"
+              fill="url(#rora-scarf-grad)"
+            />
+
+            {/* Lengan kiri & kanan (swappable per pose) */}
+            {isWave && (
+              <g>
+                <path d="M54 110 C42 118, 40 132, 46 138 C50 140, 54 136, 55 128" fill="#0f172a" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="47" cy="137" r="5" fill="#fde6d2" />
+                <g className="rora-arm-wave">
+                  <path d="M106 110 C120 102, 130 88, 132 76" fill="none" stroke="#0f172a" strokeWidth="10" strokeLinecap="round" />
+                  <path d="M106 110 C120 102, 130 88, 132 76" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="133" cy="74" r="5.5" fill="#fde6d2" />
+                </g>
+              </g>
+            )}
+
+            {isJump && (
+              <g>
+                <path d="M54 110 C40 98, 32 84, 30 72" fill="none" stroke="#0f172a" strokeWidth="10" strokeLinecap="round" />
+                <path d="M54 110 C40 98, 32 84, 30 72" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="29" cy="70" r="5.5" fill="#fde6d2" />
+                <path d="M106 110 C120 98, 128 84, 130 72" fill="none" stroke="#0f172a" strokeWidth="10" strokeLinecap="round" />
+                <path d="M106 110 C120 98, 128 84, 130 72" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="131" cy="70" r="5.5" fill="#fde6d2" />
+                {/* Properti kilau perayaan */}
+                <path d="M26 48 L29 41 L32 48 L39 51 L32 54 L29 61 L26 54 L19 51 Z" fill="#fde047" />
+                <path d="M132 44 L134 39 L136 44 L141 46 L136 48 L134 53 L132 48 L127 46 Z" fill="#34d399" />
+              </g>
+            )}
+
+            {isPrinter && (
+              <g>
+                <path d="M54 110 C42 118, 40 132, 46 138" fill="none" stroke="#0f172a" strokeWidth="10" strokeLinecap="round" />
+                <circle cx="46" cy="138" r="5" fill="#fde6d2" />
+                <path d="M106 110 C116 116, 124 120, 130 120" fill="none" stroke="#0f172a" strokeWidth="10" strokeLinecap="round" />
+                <circle cx="131" cy="120" r="5" fill="#fde6d2" />
+                {/* Properti printer mini + kertas */}
+                <rect x="122" y="124" width="28" height="18" rx="3" fill="#334155" stroke="#64748b" strokeWidth="1.5" />
+                <rect x="127" y="114" width="18" height="12" rx="1.5" fill="#f8fafc" />
+                <line x1="130" y1="118" x2="142" y2="118" stroke="#94a3b8" strokeWidth="1.5" />
+                <line x1="130" y1="122" x2="139" y2="122" stroke="#94a3b8" strokeWidth="1.5" />
+              </g>
+            )}
+
+            {isTyping && (
+              <g>
+                <g className="rora-arm-type">
+                  <path d="M54 112 C48 124, 56 132, 66 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                  <circle cx="67" cy="134" r="4.8" fill="#fde6d2" />
+                  <path d="M106 112 C112 124, 104 132, 94 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                  <circle cx="93" cy="134" r="4.8" fill="#fde6d2" />
+                </g>
+                {/* Properti laptop mini */}
+                <rect x="60" y="135" width="40" height="5" rx="2" fill="#475569" />
+                <rect x="64" y="118" width="32" height="18" rx="2" fill="#0f172a" stroke="#22d3ee" strokeWidth="1.5" />
+                <line x1="69" y1="124" x2="90" y2="124" stroke="#34d399" strokeWidth="1.5" />
+                <line x1="69" y1="129" x2="84" y2="129" stroke="#38bdf8" strokeWidth="1.5" />
+              </g>
+            )}
+
+            {isCatch && (
+              <g>
+                <path d="M54 110 C40 104, 34 94, 36 86" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="36" cy="85" r="5" fill="#fde6d2" />
+                <path d="M106 110 C120 104, 126 94, 124 86" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="124" cy="85" r="5" fill="#fde6d2" />
+                {/* Properti file melayang */}
+                <rect x="24" y="64" width="16" height="20" rx="2" transform="rotate(-10 24 64)" fill="#e2e8f0" stroke="#22d3ee" strokeWidth="1.5" />
+                <rect x="118" y="62" width="16" height="20" rx="2" transform="rotate(10 118 62)" fill="#e2e8f0" stroke="#10b981" strokeWidth="1.5" />
+              </g>
+            )}
+
+            {isClipboard && (
+              <g>
+                <path d="M54 110 C44 122, 48 134, 60 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="61" cy="134" r="5" fill="#fde6d2" />
+                <path d="M106 110 C116 122, 112 134, 100 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="99" cy="134" r="5" fill="#fde6d2" />
+                {/* Properti clipboard */}
+                <rect x="66" y="122" width="28" height="34" rx="3" fill="#92400e" stroke="#d97706" strokeWidth="1.5" />
+                <rect x="74" y="119" width="12" height="5" rx="1.5" fill="#cbd5e1" />
+                <rect x="70" y="127" width="20" height="24" rx="1.5" fill="#f8fafc" />
+                <line x1="73" y1="133" x2="87" y2="133" stroke="#10b981" strokeWidth="2" />
+                <line x1="73" y1="139" x2="87" y2="139" stroke="#94a3b8" strokeWidth="1.5" />
+                <line x1="73" y1="144" x2="83" y2="144" stroke="#94a3b8" strokeWidth="1.5" />
+              </g>
+            )}
+
+            {isRoll && (
+              <g>
+                <path d="M54 110 C46 122, 52 134, 64 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                <circle cx="65" cy="134" r="5" fill="#fde6d2" />
+                <g className="rora-arm-roll">
+                  <path d="M106 110 C114 122, 108 134, 96 134" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+                  <circle cx="95" cy="134" r="5" fill="#fde6d2" />
+                </g>
+                {/* Properti gulungan kertas */}
+                <rect x="62" y="129" width="36" height="11" rx="5.5" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+                <ellipse cx="95" cy="134.5" rx="3" ry="5" fill="#cbd5e1" />
+                <line x1="78" y1="129" x2="78" y2="140" stroke="#10b981" strokeWidth="2.5" />
+              </g>
+            )}
+
+            {pose === "idle" && (
+              <g>
+                <path d="M54 110 C42 118, 40 132, 46 138 C50 140, 54 136, 55 128" fill="#0f172a" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="47" cy="137" r="5" fill="#fde6d2" />
+                <path d="M106 110 C118 118, 120 132, 114 138 C110 140, 106 136, 105 128" fill="#0f172a" stroke="#334155" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="113" cy="137" r="5" fill="#fde6d2" />
+              </g>
+            )}
+
+            {/* Kepala */}
+            <ellipse cx="80" cy="72" rx="34" ry="31" fill="#fde6d2" />
+
+            {/* Pipi merona */}
+            <ellipse cx="58" cy="80" rx="5" ry="2.8" fill="#fda4af" opacity="0.55" />
+            <ellipse cx="102" cy="80" rx="5" ry="2.8" fill="#fda4af" opacity="0.55" />
+
+            {/* Ekspresi mata & mulut */}
+            {isHappyFace ? (
+              <g>
+                <path d="M60 72 Q65 66 70 72" fill="none" stroke="#0f172a" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M90 72 Q95 66 100 72" fill="none" stroke="#0f172a" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M73 82 Q80 90 87 82" fill="none" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" />
+              </g>
+            ) : (
+              <g>
+                <g className="rora-eye">
+                  <ellipse cx="65" cy="72" rx="4.2" ry="5" fill="#0f172a" />
+                  <circle cx="63.5" cy="70" r="1.5" fill="#ffffff" />
+                </g>
+                <g className="rora-eye">
+                  <ellipse cx="95" cy="72" rx="4.2" ry="5" fill="#0f172a" />
+                  <circle cx="93.5" cy="70" r="1.5" fill="#ffffff" />
+                </g>
+                <path d={isTyping || isClipboard ? "M76 83 L84 83" : "M75 83 Q80 87 85 83"} fill="none" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
+              </g>
+            )}
+
+            {/* Poni & rambut depan */}
+            <path
+              d="M44 68 C45 42, 64 34, 80 34 C96 34, 115 42, 116 68 C108 54, 96 50, 86 58 C80 50, 68 50, 60 58 C54 52, 48 56, 44 68 Z"
+              fill="#1e293b"
+            />
+            {/* Pin rambut kecil warna aurora */}
+            <rect x="96" y="48" width="10" height="3.5" rx="1.75" transform="rotate(15 96 48)" fill="url(#rora-scarf-grad)" />
+          </g>
+        </svg>
+      );
+    }
+
+    /* =========================================================
+       6. DATA & UTILITAS FASE 2 (LAPORAN PAGI 6 LANGKAH)
+       ========================================================= */
+    const STORAGE_KEY = "laporan-pagi-progress-v1";
+
+    const MORNING_STEPS = [
+      {
+        id: 1,
+        title: "Langkah 1: Print Out dari Alpha Pos",
+        roraLine: "Langkah pertama, kita cetak dulu berkas dari Alpha Pos ya.",
+        paperCards: [
+          {
+            id: "s1-1",
+            name: "Store Sales Audit",
+            qty: "2 lembar",
+            scale: "scale 80",
+            raw: "Store Sales Audit: 2 lembar, scale 80",
+          },
+          {
+            id: "s1-2",
+            name: "Totals Report All Register",
+            qty: "2 lembar",
+            scale: "scale 60-70 (jadikan 1 halaman)",
+            raw: "Totals Report All Register: 2 lembar, scale 60-70 (jadikan 1 halaman)",
+          },
+          {
+            id: "s1-3",
+            name: "Store Summary",
+            qty: "1 lembar",
+            scale: "scale 100",
+            raw: "Store Summary: 1 lembar, scale 100",
+          },
+        ],
+      },
+      {
+        id: 2,
+        title: "Langkah 2: Input Settlement (Web Sales Audit)",
+        roraLine: "Sekarang input settlement di Web Sales Audit dengan teliti.",
+        reminder: "Pengingat: setor bank hari Senin, Rabu, Jumat.",
+        items: [
+          {
+            id: "s2-a",
+            text: "a. Sales Cash (tunai penjualan kemarin): input tunai, lalu input setor bank, lalu input isi. Bank: Nobu. Catatan: jika ada berita acara, kurangkan dari pendapatan cash.",
+          },
+          {
+            id: "s2-b",
+            text: "b. Pembiayaan (Kredivo): input sesuai data di grup WA Kredivo. Catatan: No Kontrak/PO dilihat di bagian buka/tutup kasir (angka setelah No Kasir, contoh format: 421 42103 ****).",
+          },
+          {
+            id: "s2-c",
+            text: "c. Sales e-wallet (OVO): sesuai hasil settlement.",
+          },
+          {
+            id: "s2-d",
+            text: "d. Sales E-DC (Bank): sesuai hasil settlement.",
+          },
+        ],
+      },
+      {
+        id: 3,
+        title: "Langkah 3: Download dan Edit Hasil Settlement",
+        roraLine: "Unduh hasil settlement lalu susun sesuai aturan cetaknya.",
+        lead: "Download hasil settlement Kredivo, OVO, dan Bank, lalu susun menjadi:",
+        items: [
+          { id: "s3-1", text: "BCA, BRI, CN: print 2x" },
+          { id: "s3-2", text: "BNI, Mandiri, Permata: print 2x" },
+          { id: "s3-3", text: "OVO, Kredivo: 2 salinan dalam 1 lembar" },
+        ],
+      },
+      {
+        id: 4,
+        title: "Langkah 4: Rekap Sales Fisik",
+        roraLine: "Lanjut rekap sales fisik di folder Finance.",
+        items: [
+          {
+            id: "s4-1",
+            text: "Buka folder Finance, input sesuai data Store Sales Audit dan Totals Report, lalu print 1x.",
+          },
+        ],
+      },
+      {
+        id: 5,
+        title: "Langkah 5: Laporan Bulanan Finance",
+        roraLine: "Cek 5 folder di Finance dan cetak Voucher HPM.",
+        items: [
+          {
+            id: "s5-1",
+            text: "Di folder Finance ada 5 folder. Input sesuai data yang ada. Print out file Voucher HPM.",
+          },
+        ],
+      },
+      {
+        id: 6,
+        title: "Langkah 6: Pisahkan 2 Lampiran",
+        roraLine: "Terakhir, pisahkan berkas jadi 2 lampiran biar rapi!",
+        items: [
+          {
+            id: "s6-1",
+            text: "Laporan Bantek (digulung): Store Sales Audit, Totals Report All Register, Store Summary, Settlement (3 lembar), Sales Fisik, Voucher HPM",
+          },
+          {
+            id: "s6-2",
+            text: "Laporan Disimpan: Store Sales Audit, Totals Report All Register, Settlement (3 lembar), Voucher HPM",
+          },
+        ],
+      },
+    ];
+
+    function isBankDepositDay(date = new Date()) {
+      const day = date.getDay(); // 1: Senin, 3: Rabu, 5: Jumat
+      return day === 1 || day === 3 || day === 5;
+    }
+
+    function getStepItemIds(step) {
+      if (step.paperCards) return step.paperCards.map((c) => c.id);
+      if (step.items) return step.items.map((i) => i.id);
+      return [];
+    }
+
+    function loadSavedProgress() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        return {
+          view: ["hero", "steps", "complete"].includes(parsed.view) ? parsed.view : "hero",
+          currentStep:
+            typeof parsed.currentStep === "number" &&
+            parsed.currentStep >= 0 &&
+            parsed.currentStep < MORNING_STEPS.length
+              ? parsed.currentStep
+              : 0,
+          checkedItems:
+            parsed.checkedItems && typeof parsed.checkedItems === "object"
+              ? parsed.checkedItems
+              : {},
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function saveProgress(state) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Abaikan jika storage penuh atau diblokir
+      }
+    }
+
+    function clearSavedProgress() {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Abaikan jika storage diblokir
+      }
+    }
+
+    /* =========================================================
+       7. PROGRESS BAR RASI BINTANG
+       ========================================================= */
+    function ConstellationProgress({ steps, currentStep, checkedItems, onSelectStep }) {
+      return (
+        <nav aria-label="Progres langkah Laporan Pagi" className="w-full py-2">
+          <div className="relative flex items-center justify-between px-1 sm:px-4">
+            {/* Garis penghubung rasi bintang */}
+            <div
+              aria-hidden="true"
+              className="absolute left-5 right-5 sm:left-6 sm:right-6 top-1/2 -translate-y-1/2 h-0.5 bg-slate-800/90"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute left-5 sm:left-6 top-1/2 -translate-y-1/2 h-0.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 transition-all duration-300"
+              style={{
+                width: `calc(${(currentStep / (steps.length - 1)) * 100}% - ${(currentStep / (steps.length - 1)) * 40}px)`,
+              }}
+            />
+
+            {steps.map((step, idx) => {
+              const ids = getStepItemIds(step);
+              const isDone = ids.length > 0 && ids.every((id) => Boolean(checkedItems[id]));
+              const isActive = idx === currentStep;
+
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => onSelectStep(idx)}
+                  aria-current={isActive ? "step" : undefined}
+                  aria-label={`Langkah ${step.id}${isDone ? " (selesai)" : ""}`}
+                  className="relative z-10 flex min-h-[44px] min-w-[44px] flex-col items-center justify-center group focus:outline-none"
+                >
+                  <span
+                    className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-all duration-200 ${
+                      isActive
+                        ? "border-cyan-300 bg-slate-900 text-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.45)] scale-110"
+                        : isDone
+                        ? "border-emerald-400/80 bg-emerald-500/20 text-emerald-300"
+                        : "border-slate-700 bg-slate-950/90 text-slate-400 hover:border-slate-500"
+                    }`}
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 16.8l-5.7 3.5 1.5-6.6-5.1-4.4 6.7-.6z"
+                      />
+                    </svg>
+                  </span>
+                  <span
+                    className={`mt-1.5 text-[11px] font-medium ${
+                      isActive
+                        ? "text-cyan-300"
+                        : isDone
+                        ? "text-emerald-300"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {step.id}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      );
+    }
+
+    /* =========================================================
+       8. KARTU LANGKAH & CHECKLIST
+       ========================================================= */
+    function ChecklistRow({ id, checked, onToggle, children }) {
+      return (
+        <label
+          htmlFor={id}
+          className={`flex items-start gap-3 rounded-2xl border p-3.5 sm:p-4 text-left transition cursor-pointer select-none ${
+            checked
+              ? "border-emerald-400/40 bg-emerald-500/10 text-slate-100"
+              : "border-slate-700/70 bg-slate-900/55 text-slate-200 hover:border-slate-600"
+          }`}
+        >
+          <input
+            id={id}
+            type="checkbox"
+            checked={checked}
+            onChange={() => onToggle(id)}
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-500 bg-slate-950 text-emerald-400 focus:ring-cyan-400"
+          />
+          <span className={`min-w-0 break-words text-sm sm:text-base leading-relaxed ${checked ? "line-through decoration-emerald-400/50 text-slate-300" : ""}`}>
+            {children}
+          </span>
+        </label>
+      );
+    }
+
+    /* =========================================================
+       9. HALAMAN UTAMA (FASE 1 + FASE 2)
+       ========================================================= */
+    function App() {
+      const reducedMotion = usePrefersReducedMotion();
+      const initial = useRef(loadSavedProgress()).current;
+
+      const [view, setView] = useState(initial ? initial.view : "hero");
+      const [currentStep, setCurrentStep] = useState(initial ? initial.currentStep : 0);
+      const [checkedItems, setCheckedItems] = useState(initial ? initial.checkedItems : {});
+      const [roraPose, setRoraPose] = useState("wave");
+      const [tabHidden, setTabHidden] = useState(() =>
+        typeof document !== "undefined" ? document.hidden : false
+      );
+
+      const bankDepositToday = isBankDepositDay();
+
+      // Jeda animasi CSS saat tab tidak aktif
+      useEffect(() => {
+        const onVisibility = () => setTabHidden(document.hidden);
+        document.addEventListener("visibilitychange", onVisibility);
+        return () => document.removeEventListener("visibilitychange", onVisibility);
+      }, []);
+
+      // Rora melambai di awal lalu beralih ke posisi diam (idle)
+      useEffect(() => {
+        const timer = setTimeout(() => setRoraPose("idle"), 3600);
+        return () => clearTimeout(timer);
+      }, []);
+
+      // Simpan progres ke localStorage setiap ada perubahan
+      useEffect(() => {
+        saveProgress({ view, currentStep, checkedItems });
+      }, [view, currentStep, checkedItems]);
+
+      const toggleItem = (id) => {
+        setCheckedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const handleReset = () => {
+        clearSavedProgress();
+        setCheckedItems({});
+        setCurrentStep(0);
+        setView("steps");
+      };
+
+      const totalChecklistCount = MORNING_STEPS.reduce(
+        (acc, s) => acc + getStepItemIds(s).length,
+        0
+      );
+      const completedChecklistCount = MORNING_STEPS.reduce(
+        (acc, s) => acc + getStepItemIds(s).filter((id) => checkedItems[id]).length,
+        0
+      );
+
+      const step = MORNING_STEPS[currentStep];
+      const stepPoses = ["printer", "typing", "catch", "clipboard", "clipboard", "roll"];
+      const currentRoraPose = stepPoses[currentStep] || "idle";
+      const dawnProgress =
+        view === "complete" ? 1 : view === "steps" ? (currentStep + 1) / MORNING_STEPS.length : 0;
+
+      return (
+        <div className={`relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between ${tabHidden ? "tab-hidden" : ""}`}>
+          <AuroraCanvas reducedMotion={reducedMotion} />
+          <HorizonDawn progress={dawnProgress} isComplete={view === "complete"} />
+          <FogEffect />
+          <FallingLeaves reducedMotion={reducedMotion} />
+
+          <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+            {view === "hero" && (
+              <section className="glass-panel w-full max-w-xl rounded-3xl p-6 sm:p-9 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  Panduan Alur Toko Retail
+                </div>
+
+                <h1 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight aurora-text">
+                  Laporan Pagi &amp; Malam
+                </h1>
+
+                <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Biar nggak ada langkah yang kelewat sebelum toko ramai. Ikuti alur santai bareng Rora dari awal sampai beres.
+                </p>
+
+                {/* Rora + Balon Dialog */}
+                <div className="mt-6 flex flex-col items-center">
+                  <div
+                    className="relative mb-3 max-w-sm rounded-2xl border border-cyan-400/20 bg-slate-900/80 px-4 py-3 text-sm text-slate-200 shadow-lg"
+                    aria-live="polite"
+                  >
+                    <TypingText
+                      text="Halo! Aku Rora. Yuk siapkan Laporan Pagi pelan-pelan biar rapi dan cepat beres!"
+                      reducedMotion={reducedMotion}
+                    />
+                    <span className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-b border-r border-cyan-400/20 bg-slate-900/80" />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setRoraPose((p) => (p === "wave" ? "idle" : "wave"))}
+                    className="group focus:outline-none"
+                    title="Klik untuk sapa Rora"
+                  >
+                    <RoraCharacter
+                      pose={roraPose}
+                      className="h-40 w-36 transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </button>
+                </div>
+
+                {/* Tombol Aksi Hero */}
+                <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setView("steps")}
+                    className="rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 active:scale-[0.98]"
+                  >
+                    {completedChecklistCount > 0 ? "Lanjutkan Laporan Pagi" : "Mulai Laporan Pagi"}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/60 px-5 py-3.5 text-sm font-medium text-slate-400 cursor-not-allowed"
+                  >
+                    <span>Laporan Malam</span>
+                    <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                      Segera hadir
+                    </span>
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {view === "steps" && (
+              <section className="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-8">
+                {/* Bar Atas */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setView("hero")}
+                    className="min-h-[44px] sm:min-h-[36px] rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition"
+                  >
+                    ← Beranda
+                  </button>
+
+                  <div className="text-xs font-medium text-slate-300">
+                    Checklist: {completedChecklistCount}/{totalChecklistCount}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-[44px] sm:min-h-[36px] rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-500/20 transition"
+                  >
+                    Reset untuk hari baru
+                  </button>
+                </div>
+
+                {/* Progress Bar Rasi Bintang */}
+                <div className="mt-4">
+                  <ConstellationProgress
+                    steps={MORNING_STEPS}
+                    currentStep={currentStep}
+                    checkedItems={checkedItems}
+                    onSelectStep={setCurrentStep}
+                  />
+                </div>
+
+                {/* Rora + Balon Dialog */}
+                <div className="mt-3 flex flex-col sm:flex-row items-center gap-3 rounded-2xl border border-slate-800/80 bg-slate-950/45 p-3.5">
+                  <RoraCharacter pose={currentRoraPose} className="h-24 w-22 shrink-0" />
+                  <div className="text-center sm:text-left text-sm text-slate-200" aria-live="polite">
+                    <TypingText text={step.roraLine} reducedMotion={reducedMotion} speed={20} />
+                  </div>
+                </div>
+
+                {/* Konten Langkah */}
+                <div className="mt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-lg sm:text-xl font-bold text-white">{step.title}</h2>
+                    {step.id === 2 && bankDepositToday && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-200">
+                        <span className="h-2 w-2 rounded-full bg-amber-400" />
+                        Hari setor bank
+                      </span>
+                    )}
+                  </div>
+
+                  {step.reminder && (
+                    <p className="mt-2.5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-cyan-200">
+                      {step.reminder}
+                    </p>
+                  )}
+
+                  {step.lead && (
+                    <p className="mt-3 text-sm sm:text-base text-slate-300">{step.lead}</p>
+                  )}
+
+                  {/* Langkah 1: Kartu Kertas + Animasi Printer */}
+                  {step.paperCards && (
+                    <div className="mt-4">
+                      <div aria-hidden="true" className="mx-auto mb-2 flex w-44 items-center justify-center gap-2 rounded-t-xl border border-b-0 border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-[11px] text-cyan-300">
+                        <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                        <span>Alpha Pos Printer</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {step.paperCards.map((card, idx) => {
+                          const isChecked = Boolean(checkedItems[card.id]);
+                          return (
+                            <label
+                              key={`${step.id}-${card.id}`}
+                              htmlFor={card.id}
+                              style={reducedMotion ? undefined : { animationDelay: `${idx * 120}ms` }}
+                              className={`paper-eject flex flex-col justify-between rounded-2xl border p-4 cursor-pointer transition select-none ${
+                                isChecked
+                                  ? "border-emerald-400/50 bg-emerald-500/10"
+                                  : "border-slate-700/80 bg-slate-900/70 hover:border-cyan-400/40"
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-cyan-300">
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                      <polyline points="14 2 14 8 20 8" />
+                                    </svg>
+                                  </span>
+                                  <input
+                                    id={card.id}
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => toggleItem(card.id)}
+                                    className="h-4 w-4 rounded border-slate-500 bg-slate-950 text-emerald-400 focus:ring-cyan-400"
+                                  />
+                                </div>
+                                <h3 className="mt-3 text-sm sm:text-base font-semibold text-white">
+                                  {card.name}
+                                </h3>
+                              </div>
+
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                <span className="rounded-md bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 text-xs font-medium text-emerald-200">
+                                  {card.qty}
+                                </span>
+                                <span className="rounded-md bg-violet-500/15 border border-violet-400/30 px-2 py-0.5 text-xs font-medium text-violet-200">
+                                  {card.scale}
+                                </span>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Langkah 3: Animasi file menyatu 3 lembar */}
+                  {step.id === 3 && (
+                    <div aria-hidden="true" className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-800/80 bg-slate-950/50 px-3 py-3 text-xs">
+                      <span className="file-converge rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-200">Kredivo</span>
+                      <span className="file-converge rounded-lg border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-violet-200" style={{ animationDelay: "0.3s" }}>OVO</span>
+                      <span className="file-converge rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-200" style={{ animationDelay: "0.6s" }}>Bank</span>
+                      <span className="text-slate-400">→</span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3].map((n) => (
+                          <span key={n} className="inline-flex h-7 w-5 items-center justify-center rounded border border-emerald-400/40 bg-slate-900 text-[10px] font-semibold text-emerald-300">
+                            {n}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Langkah 6: Animasi dokumen terbang ke 2 tumpukan */}
+                  {step.id === 6 && (
+                    <div aria-hidden="true" className="relative mt-4 flex items-center justify-between rounded-2xl border border-slate-800/80 bg-slate-950/50 px-4 py-3 text-xs">
+                      <div className="flex flex-col items-center rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-emerald-200">
+                        <span className="font-semibold">Tumpukan 1</span>
+                        <span className="text-[10px] text-emerald-300/80">Digulung</span>
+                      </div>
+                      <div className="relative flex items-center justify-center">
+                        <span className="doc-fly-left absolute h-5 w-4 rounded border border-emerald-300/60 bg-slate-800" />
+                        <span className="doc-fly-right absolute h-5 w-4 rounded border border-cyan-300/60 bg-slate-800" />
+                        <span className="h-6 w-5 rounded border border-slate-600 bg-slate-900" />
+                      </div>
+                      <div className="flex flex-col items-center rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-cyan-200">
+                        <span className="font-semibold">Tumpukan 2</span>
+                        <span className="text-[10px] text-cyan-300/80">Disimpan</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Langkah 2-6: Checklist Item */}
+                  {step.items && (
+                    <div className="mt-4 space-y-2.5">
+                      {step.items.map((item) => (
+                        <ChecklistRow
+                          key={item.id}
+                          id={item.id}
+                          checked={Boolean(checkedItems[item.id])}
+                          onToggle={toggleItem}
+                        >
+                          {item.text}
+                        </ChecklistRow>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Navigasi Langkah */}
+                <div className="mt-6 flex items-center justify-between gap-2.5 sm:gap-3 pt-4 border-t border-slate-800/80">
+                  <button
+                    type="button"
+                    disabled={currentStep === 0}
+                    onClick={() => setCurrentStep((s) => Math.max(0, s - 1))}
+                    className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-900/70 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:border-slate-500 transition"
+                  >
+                    ← Sebelumnya
+                  </button>
+
+                  {currentStep < MORNING_STEPS.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep((s) => Math.min(MORNING_STEPS.length - 1, s + 1))}
+                      className="min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-950 shadow-md shadow-emerald-500/20 hover:brightness-110 transition"
+                    >
+                      Lanjut Langkah {currentStep + 2} →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setView("complete")}
+                      className="min-h-[44px] rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-950 shadow-md shadow-emerald-500/25 hover:brightness-110 transition"
+                    >
+                      Selesaikan Laporan Pagi ✓
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {view === "complete" && (
+              <section className="glass-panel w-full max-w-xl rounded-3xl p-6 sm:p-9 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 text-xs font-medium text-emerald-200">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  Laporan Pagi Selesai
+                </div>
+
+                <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold aurora-text">
+                  Mantap! Semua Langkah Beres
+                </h2>
+
+                <p className="mt-2 text-sm sm:text-base text-slate-300">
+                  Checklist tercatat {completedChecklistCount} dari {totalChecklistCount} item. Toko siap buka dengan rapi!
+                </p>
+
+                <div className="mt-5 flex flex-col items-center">
+                  <div className="relative mb-3 max-w-sm rounded-2xl border border-emerald-400/25 bg-slate-900/80 px-4 py-3 text-sm text-slate-200 shadow-lg">
+                    <TypingText
+                      text="Kerja bagus! Semua berkas sudah beres dan rapi. Semangat buat hari ini!"
+                      reducedMotion={reducedMotion}
+                    />
+                    <span className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-b border-r border-emerald-400/25 bg-slate-900/80" />
+                  </div>
+                  <RoraCharacter pose="jump" className="h-36 w-32" />
+                </div>
+
+                <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:brightness-110 transition"
+                  >
+                    Reset untuk hari baru
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView("steps")}
+                    className="rounded-xl border border-slate-700 bg-slate-900/70 px-5 py-3 text-sm font-medium text-slate-200 hover:border-slate-500 transition"
+                  >
+                    Lihat Ulang Langkah
+                  </button>
+                </div>
+              </section>
+            )}
+          </main>
+
+          <footer className="relative z-10 pb-4 text-center text-xs text-slate-400">
+            © 2026 Muhammad Ahya. Seluruh Hak Cipta Dilindungi.
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
